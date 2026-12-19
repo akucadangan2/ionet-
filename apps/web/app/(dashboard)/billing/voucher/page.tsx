@@ -189,8 +189,8 @@ export default function VoucherPage() {
               <div>
                 <div className="grid gap-1 text-sm mb-4">
                   <p>Paket: <b>{riwayatData.voucher.paket ?? "-"}</b></p>
-                  <p>Dibayar: {new Date(riwayatData.voucher.dibayar_at).toLocaleString("id-ID")}</p>
-                  <p>Kadaluarsa: {riwayatData.voucher.kadaluarsa_at ? new Date(riwayatData.voucher.kadaluarsa_at).toLocaleString("id-ID") : "-"}</p>
+                  <p>Dibayar: {new Date(riwayatData.voucher.dibayar_at).toLocaleString("id-ID", { timeZone: "Asia/Makassar", timeZone: "Asia/Makassar" })}</p>
+                  <p>Kadaluarsa: {riwayatData.voucher.kadaluarsa_at ? new Date(riwayatData.voucher.kadaluarsa_at).toLocaleString("id-ID", { timeZone: "Asia/Makassar", timeZone: "Asia/Makassar" }) : "-"}</p>
                   <p>No HP pembeli: {riwayatData.voucher.no_hp_pembeli ?? "-"}</p>
                 </div>
 
@@ -198,7 +198,7 @@ export default function VoucherPage() {
                   <p className="text-sm" style={{ color: "var(--color-ink-muted)" }}>
                     Belum ada catatan sesi untuk voucher ini.{" "}
                     {riwayatData.pencatatan_sejak
-                      ? "Pencatatan sesi aktif sejak " + new Date(riwayatData.pencatatan_sejak).toLocaleString("id-ID") + ". Pemakaian sebelum itu tidak tersimpan."
+                      ? "Pencatatan sesi aktif sejak " + new Date(riwayatData.pencatatan_sejak).toLocaleString("id-ID", { timeZone: "Asia/Makassar", timeZone: "Asia/Makassar" }) + ". Pemakaian sebelum itu tidak tersimpan."
                       : "Pencatatan sesi belum berjalan."}
                   </p>
                 ) : (
@@ -218,8 +218,8 @@ export default function VoucherPage() {
                       <tbody>
                         {riwayatData.sesi.map((s, i) => (
                           <tr key={i}>
-                            <td>{new Date(s.mulai_at).toLocaleString("id-ID")}</td>
-                            <td>{new Date(s.terakhir_terlihat_at).toLocaleString("id-ID")}</td>
+                            <td>{new Date(s.mulai_at).toLocaleString("id-ID", { timeZone: "Asia/Makassar", timeZone: "Asia/Makassar" })}</td>
+                            <td>{new Date(s.terakhir_terlihat_at).toLocaleString("id-ID", { timeZone: "Asia/Makassar", timeZone: "Asia/Makassar" })}</td>
                             <td>{formatDurasi(s.uptime_detik)}</td>
                             <td className="mono">{s.ip_address ?? "-"}</td>
                             <td className="mono">{s.mac_address ?? "-"}</td>
@@ -346,7 +346,7 @@ export default function VoucherPage() {
           <tbody>
             {riwayat.map((r) => (
               <tr key={r.id}>
-                <td style={{ color: "var(--color-ink-muted)" }}>{new Date(r.created_at).toLocaleString("id-ID")}</td>
+                <td style={{ color: "var(--color-ink-muted)" }}>{new Date(r.created_at).toLocaleString("id-ID", { timeZone: "Asia/Makassar", timeZone: "Asia/Makassar" })}</td>
                 <td>{r.paket_voucher?.nama ?? "-"}</td>
                 <td className="capitalize">{r.metode}</td>
                 <td>Rp {r.nominal_dibayar.toLocaleString("id-ID")}</td>

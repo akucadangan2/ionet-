@@ -105,7 +105,7 @@ export default function StrukDetailPage() {
               </>
             )}
             <p>Metode    : {detail.metode}</p>
-            <p>Tanggal   : {new Date(isVoucher ? detail.dibayar_at : detail.divalidasi_at).toLocaleString("id-ID")}</p>
+            <p>Tanggal   : {new Date(isVoucher ? detail.dibayar_at : detail.divalidasi_at).toLocaleString("id-ID", { timeZone: "Asia/Makassar", timeZone: "Asia/Makassar" })}</p>
           </div>
 
           <div style={{ borderTop: "1px dashed #999", paddingTop: 10, marginBottom: 14 }}>
