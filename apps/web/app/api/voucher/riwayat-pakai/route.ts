@@ -59,6 +59,6 @@ export async function GET(req: NextRequest) {
       no_hp_pembeli: trx.no_hp_pembeli ?? null,
     },
     sesi: sesi ?? [],
-    pencatatan_sejak: pertama?.mulai_at ?? null,
+    pencatatan_sejak: (await supabase.from("riwayat_pakai_voucher").select("created_at").order("created_at", { ascending: true }).limit(1).maybeSingle()).data?.created_at ?? pertama?.mulai_at ?? null,
   });
 }
