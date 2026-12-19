@@ -45,6 +45,20 @@ export async function GET() {
   let dicatat = 0;
   let sesiBaru = 0;
 
+  const kunciSampai = new Date(now + 90000).toISOString();
+  const { data: kunci, error: errKunci } = await supabase
+    .from("cron_lock")
+    .update({ locked_until: kunciSampai })
+    .eq("name", "log-hotspot-sessions")
+    .lt("locked_until", nowIso)
+    .select("name");
+  if (errKunci) {
+    return NextResponse.json({ dicatat, sesiBaru, galat: ["kunci: " + errKunci.message] });
+  }
+  if (!kunci || kunci.length === 0) {
+    return NextResponse.json({ dilewati: true, alasan: "proses lain sedang berjalan" });
+  }
+
   const { data: routers, error: errRouter } = await supabase.from("router").select("id");
   if (errRouter) {
     return NextResponse.json({ dicatat, sesiBaru, galat: ["router: " + errRouter.message] });
@@ -142,5 +156,6 @@ export async function GET() {
     }
   }
 
+  await supabase.from("cron_lock").update({ locked_until: new Date().toISOString() }).eq("name", "log-hotspot-sessions");
   return NextResponse.json({ dicatat, sesiBaru, galat });
 }
