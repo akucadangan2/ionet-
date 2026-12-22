@@ -37,7 +37,7 @@ async function simpanSnapshotUser(supabase: any, relayUrl: string, relayToken: s
   const rows: any[] = Array.isArray(json?.data) ? json.data : [];
   if (rows.length === 0) return null;
   const baris = rows
-    .filter((x) => x?.name)
+    .filter((x) => x?.name && ((x.uptime && x.uptime !== "0s") || Number(x["bytes-in"] ?? 0) > 0 || Number(x["bytes-out"] ?? 0) > 0))
     .map((x) => ({
       router_id: routerId,
       username: String(x.name),
@@ -51,11 +51,12 @@ async function simpanSnapshotUser(supabase: any, relayUrl: string, relayToken: s
       terakhir_terlihat_at: nowIso,
       hilang_at: null,
     }));
+  if (baris.length === 0) return null;
   const peta = new Map<string, (typeof baris)[number]>();
   for (const b of baris) peta.set(b.username, b);
   const unik = Array.from(peta.values());
-  for (let i = 0; i < unik.length; i += 1000) {
-    const { error } = await supabase.from("snapshot_voucher_hotspot").upsert(unik.slice(i, i + 1000), { onConflict: "router_id,username" });
+  for (let i = 0; i < unik.length; i += 5000) {
+    const { error } = await supabase.from("snapshot_voucher_hotspot").upsert(unik.slice(i, i + 5000), { onConflict: "router_id,username" });
     if (error) return "snapshot upsert: " + error.message;
   }
   const { error: errHilang } = await supabase
@@ -84,7 +85,7 @@ export async function GET(req: Request) {
   const now = Date.now();
   const nowIso = new Date(now).toISOString();
   const paksaSnapshot = new URL(req.url).searchParams.get("snapshot") === "1";
-  const jalankanSnapshot = paksaSnapshot || Math.floor(now / 60000) % 15 < 3;
+  const jalankanSnapshot = paksaSnapshot || Math.floor(now / 60000) % 30 < 3;
   const galat: string[] = [];
   let dicatat = 0;
   let sesiBaru = 0;
