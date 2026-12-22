@@ -29,7 +29,8 @@ export async function GET(req: Request) {
   if (status === "berlaku") kueri = kueri.eq("kadaluarsa", false);
 
   const { data, count, error } = await kueri
-    .order("kadaluarsa_teks", { ascending: false, nullsFirst: false })
+    .order("terakhir_online_at", { ascending: false, nullsFirst: false })
+    .order("username", { ascending: true })
     .range(dari, dari + UKURAN - 1);
   if (error) return NextResponse.json({ message: error.message }, { status: 500 });
 

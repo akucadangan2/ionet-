@@ -15,6 +15,11 @@ interface BarisVoucher {
   terakhir_terlihat_at: string;
   hilang_at: string | null;
   kadaluarsa: boolean;
+  status: string;
+  batas_detik: number | null;
+  terpakai_detik: number | null;
+  dibuat_teks: string | null;
+  terakhir_online_at: string | null;
 }
 
 interface SesiPakai {
@@ -68,6 +73,46 @@ function fmtDurasi(detik: number | null): string {
   if (j > 0) return `${j} j ${m} m`;
   if (m > 0) return `${m} m ${s} d`;
   return `${s} d`;
+}
+
+function fmtDibuat(teks: string | null): string {
+  const m = teks?.match(/^(\d{2})\.(\d{2})\.(\d{2})$/);
+  if (!m) return "-";
+  return `${m[2]}/${m[1]}/20${m[3]}`;
+}
+
+function fmtSisa(detik: number): string {
+  const d = Math.floor(detik / 86400);
+  const j = Math.floor((detik % 86400) / 3600);
+  const m = Math.floor((detik % 3600) / 60);
+  if (d > 0) return `${d} hari ${j} jam`;
+  if (j > 0) return `${j} jam ${m} menit`;
+  return `${m} menit`;
+}
+
+function labelStatus(v: BarisVoucher): string {
+  if (v.status === "habis") return "Habis";
+  if (v.status === "kadaluarsa") return "Kadaluarsa";
+  if (v.status === "berlaku") return "Berlaku";
+  return "Tanpa batas waktu";
+}
+
+function warnaStatus(v: BarisVoucher): string {
+  if (v.status === "habis" || v.status === "kadaluarsa") return "bg-red-100 text-red-700";
+  if (v.status === "berlaku") return "bg-green-100 text-green-700";
+  return "bg-gray-100 text-gray-600";
+}
+
+function teksKadaluarsa(v: BarisVoucher): string {
+  const tgl = fmtKadaluarsa(v.kadaluarsa_teks);
+  if (tgl !== "-") return tgl;
+  if (v.status === "habis") {
+    return v.terakhir_online_at ? `Habis sekitar ${fmtWaktu(v.terakhir_online_at)}` : "Habis (waktu tidak tercatat)";
+  }
+  if (v.status === "berlaku") {
+    return `Sisa ${fmtSisa(Math.max(0, Number(v.batas_detik ?? 0) - Number(v.terpakai_detik ?? 0)))}`;
+  }
+  return "-";
 }
 
 export default function VoucherMikhmonPage() {
@@ -168,7 +213,8 @@ export default function VoucherMikhmonPage() {
             <tr>
               <th className="p-3">Kode</th>
               <th className="p-3">Paket</th>
-              <th className="p-3">Kadaluarsa</th>
+              <th className="p-3">Dibuat</th>
+              <th className="p-3">Batas / Kadaluarsa</th>
               <th className="p-3">Status</th>
               <th className="p-3">Total Pakai</th>
               <th className="p-3">Riwayat</th>
@@ -176,19 +222,20 @@ export default function VoucherMikhmonPage() {
           </thead>
           <tbody>
             {memuat && (
-              <tr><td className="p-3 text-gray-500" colSpan={6}>Memuat...</td></tr>
+              <tr><td className="p-3 text-gray-500" colSpan={7}>Memuat...</td></tr>
             )}
             {!memuat && data.length === 0 && (
-              <tr><td className="p-3 text-gray-500" colSpan={6}>Tidak ada data.</td></tr>
+              <tr><td className="p-3 text-gray-500" colSpan={7}>Tidak ada data.</td></tr>
             )}
             {!memuat && data.map((v) => (
               <tr key={v.router_id + v.username} className="border-b last:border-0">
                 <td className="p-3 font-mono">{v.username}</td>
                 <td className="p-3">{v.profile ?? "-"}</td>
-                <td className="p-3">{fmtKadaluarsa(v.kadaluarsa_teks)}</td>
+                <td className="p-3">{fmtDibuat(v.dibuat_teks)}</td>
+                <td className="p-3">{teksKadaluarsa(v)}</td>
                 <td className="p-3">
-                  <span className={`px-2 py-0.5 rounded text-xs ${v.kadaluarsa ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"}`}>
-                    {v.kadaluarsa ? "Kadaluarsa" : "Berlaku"}
+                  <span className={`px-2 py-0.5 rounded text-xs ${warnaStatus(v)}`}>
+                    {labelStatus(v)}
                   </span>
                   {v.hilang_at && <span className="ml-1 px-2 py-0.5 rounded text-xs bg-gray-100 text-gray-600">Dihapus dari router</span>}
                 </td>
@@ -223,7 +270,8 @@ export default function VoucherMikhmonPage() {
                 {detail.voucher && (
                   <div className="mb-3 space-y-1">
                     <div>Paket: <b>{detail.voucher.profile ?? "-"}</b></div>
-                    <div>Kadaluarsa: {fmtKadaluarsa(detail.voucher.kadaluarsa_teks)} ({detail.voucher.kadaluarsa ? "sudah kadaluarsa" : "masih berlaku"})</div>
+                    <div>Status: <b>{labelStatus(detail.voucher)}</b> · {teksKadaluarsa(detail.voucher)}</div>
+                    <div>Dibuat: {fmtDibuat(detail.voucher.dibuat_teks)} · Batas waktu pakai: {detail.voucher.limit_uptime ?? "tanpa batas"}</div>
                     <div>Total pemakaian di router: {detail.voucher.uptime ?? "-"}, unduh {fmtBytes(detail.voucher.bytes_out)}, unggah {fmtBytes(detail.voucher.bytes_in)}</div>
                   </div>
                 )}
