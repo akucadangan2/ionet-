@@ -226,6 +226,15 @@ async function getActiveHotspotUsers(config) {
   }
 }
 
+async function getHotspotUsers(config) {
+  const conn = await getConnection(config);
+  try {
+    return await conn.write("/ip/hotspot/user/print", ["=.proplist=name,profile,uptime,limit-uptime,bytes-in,bytes-out,comment,disabled"]);
+  } finally {
+    conn.close();
+  }
+}
+
 async function monitorInterfaceTraffic(config, interfaceName) {
   const conn = await getConnection(config);
   try {
@@ -252,6 +261,7 @@ module.exports = {
   getAllPPPoESecrets,
   pingGatewayViaInterface,
   getActiveHotspotUsers,
+  getHotspotUsers,
   monitorInterfaceTraffic,
   pingWithStats,
 };

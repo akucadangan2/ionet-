@@ -295,6 +295,18 @@ app.get("/mikrotik/hotspot-active", checkAuth, async (req, res) => {
   }
 });
 
+app.get("/mikrotik/hotspot-users", checkAuth, async (req, res) => {
+  try {
+    const routerId = req.query.routerId;
+    if (!routerId) throw new Error("routerId diperlukan");
+    const config = await getRouterConfig(routerId);
+    const data = await mikrotik.getHotspotUsers(config);
+    res.json({ data });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 app.get("/mikrotik/interface-traffic", checkAuth, async (req, res) => {
   try {
     const routerId = req.query.routerId;

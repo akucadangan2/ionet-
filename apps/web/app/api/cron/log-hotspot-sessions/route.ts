@@ -26,7 +26,46 @@ function parseUptime(v: unknown): number {
   return total;
 }
 
-export async function GET() {
+async function simpanSnapshotUser(supabase: any, relayUrl: string, relayToken: string, routerId: string, nowIso: string): Promise<string | null> {
+  const res = await fetch(`${relayUrl}/mikrotik/hotspot-users?routerId=${routerId}`, {
+    headers: { Authorization: `Bearer ${relayToken}` },
+    cache: "no-store",
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) return `snapshot relay HTTP ${res.status}`;
+  const json: any = await res.json();
+  const rows: any[] = Array.isArray(json?.data) ? json.data : [];
+  if (rows.length === 0) return null;
+  const baris = rows
+    .filter((x) => x?.name)
+    .map((x) => ({
+      router_id: routerId,
+      username: String(x.name),
+      profile: x.profile ?? null,
+      comment: x.comment ?? null,
+      limit_uptime: x["limit-uptime"] ?? null,
+      uptime: x.uptime ?? null,
+      bytes_in: Number(x["bytes-in"] ?? 0) || 0,
+      bytes_out: Number(x["bytes-out"] ?? 0) || 0,
+      disabled: x.disabled === true || x.disabled === "true" || x.disabled === "yes",
+      terakhir_terlihat_at: nowIso,
+      hilang_at: null,
+    }));
+  for (let i = 0; i < baris.length; i += 1000) {
+    const { error } = await supabase.from("snapshot_voucher_hotspot").upsert(baris.slice(i, i + 1000), { onConflict: "router_id,username" });
+    if (error) return "snapshot upsert: " + error.message;
+  }
+  const { error: errHilang } = await supabase
+    .from("snapshot_voucher_hotspot")
+    .update({ hilang_at: nowIso })
+    .eq("router_id", routerId)
+    .is("hilang_at", null)
+    .lt("terakhir_terlihat_at", nowIso);
+  if (errHilang) return "snapshot hilang: " + errHilang.message;
+  return null;
+}
+
+export async function GET(req: Request) {
   const RELAY_URL = process.env.MIKROTIK_RELAY_URL;
   const RELAY_TOKEN = process.env.MIKROTIK_RELAY_TOKEN;
   const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -41,6 +80,8 @@ export async function GET() {
   const supabase = createClient(SB_URL, SB_KEY, { auth: { persistSession: false } });
   const now = Date.now();
   const nowIso = new Date(now).toISOString();
+  const paksaSnapshot = new URL(req.url).searchParams.get("snapshot") === "1";
+  const jalankanSnapshot = paksaSnapshot || Math.floor(now / 60000) % 15 < 3;
   const galat: string[] = [];
   let dicatat = 0;
   let sesiBaru = 0;
@@ -65,6 +106,14 @@ export async function GET() {
   }
 
   for (const r of routers ?? []) {
+    if (jalankanSnapshot) {
+      try {
+        const err = await simpanSnapshotUser(supabase, RELAY_URL, RELAY_TOKEN, r.id, nowIso);
+        if (err) galat.push(`${r.id}: ${err}`);
+      } catch (e: any) {
+        galat.push(`${r.id}: snapshot: ${e?.message ?? String(e)}`);
+      }
+    }
     try {
       const res = await fetch(`${RELAY_URL}/mikrotik/hotspot-active?routerId=${r.id}`, {
         headers: { Authorization: `Bearer ${RELAY_TOKEN}` },
