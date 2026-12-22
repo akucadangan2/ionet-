@@ -94,7 +94,7 @@ function labelStatus(v: BarisVoucher): string {
   if (v.status === "habis") return "Habis";
   if (v.status === "kadaluarsa") return "Kadaluarsa";
   if (v.status === "berlaku") return "Berlaku";
-  return "Tanpa batas waktu";
+  return "Kadaluarsa tidak tercatat";
 }
 
 function warnaStatus(v: BarisVoucher): string {

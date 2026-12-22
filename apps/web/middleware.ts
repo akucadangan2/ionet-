@@ -7,6 +7,7 @@ import { canAccess } from "@/lib/roles";
 const ROLE_RESTRICTED_ROUTES: Record<string, string[]> = {
   "/billing/voucher": ["admin"],
   "/billing/voucher-massal": ["admin"],
+  "/billing/voucher-mikhmon": ["admin"],
   "/billing/hotspot-aktif": ["admin"],
   "/billing/langganan-bulanan": ["admin"],
   "/billing/paket": [],

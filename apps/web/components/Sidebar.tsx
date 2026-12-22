@@ -39,6 +39,7 @@ const menuGroups = [
     items: [
       { href: "/billing/voucher", label: "Voucher", icon: Ticket, roles: ["admin"] },
       { href: "/billing/voucher-massal", label: "Generate Voucher Massal", icon: Ticket, roles: ["admin"] },
+      { href: "/billing/voucher-mikhmon", label: "Voucher Mikhmon", icon: Ticket, roles: ["admin"] },
       { href: "/billing/hotspot-aktif", label: "Hotspot Aktif", icon: Wifi, roles: ["admin"] },
       { href: "/billing/langganan-bulanan", label: "Langganan Bulanan", icon: CreditCard, roles: ["admin"] },
       { href: "/billing/paket", label: "Paket Harga", icon: Package, roles: [] },
