@@ -51,8 +51,11 @@ async function simpanSnapshotUser(supabase: any, relayUrl: string, relayToken: s
       terakhir_terlihat_at: nowIso,
       hilang_at: null,
     }));
-  for (let i = 0; i < baris.length; i += 1000) {
-    const { error } = await supabase.from("snapshot_voucher_hotspot").upsert(baris.slice(i, i + 1000), { onConflict: "router_id,username" });
+  const peta = new Map<string, (typeof baris)[number]>();
+  for (const b of baris) peta.set(b.username, b);
+  const unik = Array.from(peta.values());
+  for (let i = 0; i < unik.length; i += 1000) {
+    const { error } = await supabase.from("snapshot_voucher_hotspot").upsert(unik.slice(i, i + 1000), { onConflict: "router_id,username" });
     if (error) return "snapshot upsert: " + error.message;
   }
   const { error: errHilang } = await supabase
